@@ -1,0 +1,124 @@
+-- Lumin Luck Booster UI (Hamstirzy) - SMALL & MOBILE DRAGGABLE
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local UserInputService = game:GetService("UserInputService")
+
+local gui = Instance.new("ScreenGui")
+gui.Parent = player:WaitForChild("PlayerGui")
+gui.Name = "LuminLuckBoosterUI"
+
+local main = Instance.new("Frame")
+main.Parent = gui
+main.Size = UDim2.new(0, 250, 0, 150) -- SMALLER
+main.Position = UDim2.new(0.5, -125, 0.5, -75)
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+main.BorderSizePixel = 0
+main.Active = true
+
+local corner = Instance.new("UICorner", main)
+corner.CornerRadius = UDim.new(0, 12)
+
+-- Title
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1, -20, 0, 24)
+title.Position = UDim2.new(0, 10, 0, 10)
+title.BackgroundTransparency = 1
+title.Text = "Lumin Luck Booster"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Subtitle
+local subtitle = Instance.new("TextLabel", main)
+subtitle.Size = UDim2.new(1, -20, 0, 16)
+subtitle.Position = UDim2.new(0, 10, 0, 36)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "Hamstirzy"
+subtitle.TextColor3 = Color3.fromRGB(255, 80, 80)
+subtitle.Font = Enum.Font.Gotham
+subtitle.TextSize = 12
+subtitle.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Toggle function
+local function makeToggle(text, yPos)
+    local holder = Instance.new("Frame", main)
+    holder.Size = UDim2.new(1, -20, 0, 36)
+    holder.Position = UDim2.new(0, 10, 0, yPos)
+    holder.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    holder.BorderSizePixel = 0
+    Instance.new("UICorner", holder).CornerRadius = UDim.new(0, 10)
+
+    local label = Instance.new("TextLabel", holder)
+    label.Size = UDim2.new(1, -60, 1, 0)
+    label.Position = UDim2.new(0, 12, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(220, 220, 220)
+    label.Font = Enum.Font.Gotham
+    label.TextSize = 13
+    label.TextXAlignment = Enum.TextXAlignment.Left
+
+    local toggle = Instance.new("TextButton", holder)
+    toggle.Size = UDim2.new(0, 36, 0, 18)
+    toggle.Position = UDim2.new(1, -46, 0.5, -9)
+    toggle.BackgroundColor3 = Color3.fromRGB(90, 90, 100)
+    toggle.Text = ""
+    toggle.AutoButtonColor = false
+    Instance.new("UICorner", toggle).CornerRadius = UDim.new(1, 0)
+
+    local knob = Instance.new("Frame", toggle)
+    knob.Size = UDim2.new(0, 14, 0, 14)
+    knob.Position = UDim2.new(0, 2, 0.5, -7)
+    knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+
+    local on = false
+    toggle.MouseButton1Click:Connect(function()
+        on = not on
+        if on then
+            toggle.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+            knob.Position = UDim2.new(1, -16, 0.5, -7)
+        else
+            toggle.BackgroundColor3 = Color3.fromRGB(90, 90, 100)
+            knob.Position = UDim2.new(0, 2, 0.5, -7)
+        end
+    end)
+end
+
+makeToggle("Luck Booster", 60)
+makeToggle("Luck Booster Confirmation", 110)
+
+-- MOBILE DRAGGING
+local dragging = false
+local dragStart
+local startPos
+
+main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+main.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.Touch then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
